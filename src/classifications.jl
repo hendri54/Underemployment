@@ -20,6 +20,10 @@ const Gender = Grouping("gender", "Gender", "S");
 const GradOccs = Grouping("gradOcc", "Graduate occupations", "Go");
 const GradsGradOccs = 
     Grouping("gradsGradOccs", "Degree and match", "Ggo");
+
+# For NSCG data
+const RequireBA = Grouping("requireBA", "Require BA", "R");
+
 # const BaRequOccs = Grouping("baRequOcc", "Occupation requiring BA", "Bo");
 # const GradsBaRequOccs = 
 #     Grouping("gradsBaRequOccs", "Degree and match", "Gbo");
@@ -50,6 +54,7 @@ var_symbol(g) = Symbol.(g);
 var_labels(g :: Grouping) = [g.varLabel];
 var_labels(g :: MultiGrouping) = var_label.(g);
 var_labels(v :: AbstractVector) = var_label.(v);
+var_labels(v :: Symbol) = v;
 
 fig_label(g :: Grouping) = g.descr;
 fig_label(::Nothing) = nothing;
@@ -75,6 +80,16 @@ end
 function merge_groups(g1, g2)
     return unique(vcat(g1, g2))
 end
+
+function in_grouping(x :: Grouping, g :: Grouping)
+    return x == g;
+end
+function in_grouping(x :: Grouping, g :: MultiGrouping)
+    return any(in_grouping(x, gg) for gg in g);
+end
+
+in_grouping(x, g :: Grouping) = false;
+in_grouping(x, g :: MultiGrouping) = false;
 
 
 ## -----------  GradOccs

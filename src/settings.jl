@@ -18,8 +18,10 @@ end
     maxAge :: Int = 60;
     minYear :: Int = MinYear;
     maxYear :: Int = MaxYear;
-    minWeeksWorked :: Int = 40;
+    minWeeksWorked :: Int = 26;
     maxWeeksWorked :: Int = 52;
+    minHoursPerWeek :: Int = 20;
+    maxHoursPerWeek :: Int = 84;
     # :minIncome => 10_000,
     menOnly :: Bool = false;
 
@@ -37,6 +39,8 @@ function data_settings(cname = :default)
         ds.gradOccDef = GradOccFracBA(0.3);
     elseif cname == :men
         ds.menOnly = true;
+    elseif cname == :nscg
+        ds.minAge = 24;
     else
         error("Invalid settings name  $(cname)");
     end

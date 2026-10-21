@@ -4,6 +4,7 @@ function add_derived_vars!(df :: DataFrame, ds)
     # Converts labeled array into Int
     df.age = Int.(refarray(df.age));
     df.weeksWorked = make_weeks_worked(df);
+    df.hoursPerWeek = make_hours_per_week(df);
     df.wage = make_wage(df, ds);
     df.logWage = log.(df.wage);
     df.edLevel = make_education_level(df);
@@ -31,7 +32,7 @@ end
 Recode a variable based on a Dict with codes and values.
 Not categorical.
 """
-function recode_var(v :: AbstractVector, dCodes :: Dict; tgType = Union{Missing, Float64})
+function recode_var(v :: AbstractVector, dCodes :: Dict{T1, T2}; tgType = T2) where {T1, T2}
     return Vector{tgType}(map(x -> dCodes[x], v));
 end
 
@@ -87,6 +88,17 @@ end
 
 function age_group_labels(ds)
     ["To $ub"  for ub in ds.ageGroupUb];
+end
+
+
+function make_hours_per_week(df :: DataFrame)
+    hrsV = Vector{Union{Missing, Float64}}(df.uhrsworkly);
+    for (j, hrs) in enumerate(hrsV)
+        if ismissing(hrs)  ||  (hrs < 0)  ||  (hrs > 90)
+            hrsV[j] = missing;
+        end
+    end
+    return hrsV
 end
 
 

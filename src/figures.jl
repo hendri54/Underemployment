@@ -277,4 +277,28 @@ end
 trim_string(s :: AbstractString, maxLen) = first(s, min(maxLen, length(s)););
 
 
+## -----------  Histograms
+
+function save_histogram(df, varName, wtVar, ds;
+        yLabel = fig_label(varName),
+        axisOpts = default_axis_opts(), fDir = diagnostics_dir(ds))
+    fig = draw_histogram(df, varName, wtVar; yLabel, axisOpts);
+    fPath = joinpath(fDir, base_name(varName) * FigExtension);
+    figsave(fPath, fig);
+    return fPath
+end
+
+function draw_histogram(df, varName, wtVar;
+        yLabel = fig_label(varName),
+        axisOpts = default_axis_opts())
+    @assert string(wtVar) in names(df)  "Weight variable $wtVar not found";
+    @assert string(varName) in names(df)  "Variable $varName not found";
+    plt = data(df) * 
+        mapping(var_label(varName) => yLabel; weights = wtVar) * 
+        histogram(; normalization = :probability);
+    fig = render(plt; axisOpts);
+    return fig
+end
+
+
 # ---------------

@@ -49,9 +49,21 @@ function save_output(fPath, df)
     end 
 end
 
+"""
+Save a DataFrame to a file.
+`groups` can be `nothing`
+"""
 function save_dataframe(baseFn, groups, df, ds)
     save_data(data_path(baseFn, groups, ds), df);
     save_output(out_path(baseFn, groups, TextFile, ds), df);
+end
+
+"""
+Save DataFrame to CSV file.
+"""
+function save_df_to_csv(baseFn, groups, df, ds)
+    fPath = out_path(baseFn, groups, CsvFile, ds);
+    CSV.write(fPath, df);
 end
 
 function save_text_file(fPath, txtV :: AbstractVector; io = nothing)

@@ -5,9 +5,11 @@ end
 const FigureFile = FileType(".pdf");
 const TextFile = FileType(".txt");
 const DataFile = FileType(".mat");
+const CsvFile = FileType(".csv");
 const FigExtension = ".pdf";
 const DataExtension = ".mat";
 const TextExtension = ".txt";
+const CsvExtension = ".csv";
 
 # Variables in the original dataset. These are not used after importing.
 const OccVar = :occ10ly;
@@ -60,14 +62,19 @@ struct VarInfo
 end
 
 # const Gender = VarInfo("gender", "Gender");
+const WeeksWorked = VarInfo("weeksWorked", "Weeks worked");
+const HoursPerWeek = VarInfo("hoursPerWeek", "Hours per week");
 const LogOccupWage = VarInfo("logOccupWage", "Log occupational wage");
 const MeanLogOccupWage = VarInfo("meanLogOccupWage", 
     "Mean log occupational wage");
+const LogEarnResidual = VarInfo("logEarnResidual", "Log earnings residual");
 const LogWageResidual = VarInfo("logWageResidual", "Log wage residual");
 const MeanLogWageResidual = 
     VarInfo("meanLogWageResidual", "Mean log wage residual");
+const LogEarnings = VarInfo("logEarnings", "Log earnings");
 const LogWage = VarInfo("logWage", "Log wage");
 const MeanLogWage = VarInfo("meanLogWage", "Mean log wage");
+const LogWeeklyWage = VarInfo("logWeeklyWage", "Log weekly wage");
 const Occup = VarInfo("occup", "Occupation");
 const FracBA = VarInfo("fracBA", "Fraction BA or more");
 const FracRequireBA = 

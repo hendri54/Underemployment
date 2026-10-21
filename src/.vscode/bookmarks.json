@@ -4,12 +4,12 @@
 			"path": "stats.jl",
 			"bookmarks": [
 				{
-					"line": 418,
+					"line": 424,
 					"column": 22,
 					"label": ""
 				},
 				{
-					"line": 612,
+					"line": 656,
 					"column": 1,
 					"label": ""
 				}
@@ -81,6 +81,21 @@
 				{
 					"line": 280,
 					"column": 4,
+					"label": ""
+				}
+			]
+		},
+		{
+			"path": "nscg_data.jl",
+			"bookmarks": [
+				{
+					"line": 31,
+					"column": 26,
+					"label": ""
+				},
+				{
+					"line": 258,
+					"column": 15,
 					"label": ""
 				}
 			]

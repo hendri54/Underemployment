@@ -60,5 +60,41 @@ end
 end
 
 
+@testitem "mean grouped" setup = [TestSetup] begin
+    using DataFrames, Underemployment, Test;
+    df = TestSetup.DF;
+    grpVars = [Years, Occupations];
+    tgVar = :fracBA2;
+    dfOut = Underemployment.mean_grouped(df, :BAorMore, grpVars, TestSetup.DS;
+        tgVar);  
+    
+    dfStats = Underemployment.mass_by_groups(df, grpVars);
+    dfStats.fracBA = dfStats.massBA ./ dfStats.mass;
+    select!(dfStats, :fracBA, var_symbol.(grpVars)...);
+    leftjoin!(dfOut, dfStats, on = var_symbol.(grpVars));
+    
+    @test isapprox(dfOut.fracBA, dfOut.fracBA2; rtol = 1e-3);
+end
+
+@testitem "Frac by FracRequireBA" setup = [TestSetup] begin
+    using CategoricalArrays, DataFrames, DataFramesMeta, Underemployment, Test, TestItems;
+    ubV = [0.25, 0.75, 1.0];
+    yearVar = var_symbol(Years);
+    dfY = @subset(TestSetup.DF, $yearVar .== 1980);
+    dfOut = Underemployment.frac_by_fracRequireBA(dfY, TestSetup.DS;
+        ubV);
+
+    tgVar = Underemployment.FracRequireBA;
+    tgSym = var_symbol(tgVar);
+    dfStats = Underemployment.mean_grouped(dfY, tgVar,
+        Occupations, TestSetup.DS; tgVar, tgMassVar = :mass);
+    dfG1 = @subset(dfStats, $tgSym .<= ubV[1]);
+    fracG1 = sum(dfG1.mass) ./ sum(dfStats.mass);
+    dfMatch = @subset(dfOut, levelcode.(:fracBAgroup) .== 1);
+    @test nrow(dfMatch) == 1;
+    @test isapprox(fracG1, only(dfMatch.frac));
+end
+
+
 
 # ----------------

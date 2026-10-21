@@ -12,6 +12,60 @@ function format_int(x :: Integer)
     return format(x; commas = true);
 end
 
+
+## -----------  Statistics
+
+
+"""
+Weighted mean and total mass. Skip missing values.
+Cannot add type annotations. `combine` calls it with `SubArray`s.
+test this +++++
+"""
+function weighted_mean(xV, wtV)
+    @assert length(xV) == length(wtV);
+    xSum = zero(eltype(xV));
+    xMass = zero(eltype(wtV));
+    for (x, wt) in zip(xV, wtV)
+        if !ismissing(x)  &&  !ismissing(wt)
+            xSum += x * wt;
+            xMass += wt;
+        end
+    end
+    if xMass > 0
+        xMean = xSum / xMass;
+    else
+        xMean = missing;
+    end
+    return xMean, xMass;
+end
+
+"""
+Can be used with combine.
+"""
+function weighted_mean_tuple(xV, wtV)
+    xMean, xMass = weighted_mean(xV, wtV);
+    return (xMean = xMean, xMass = xMass);
+end
+
+function weighted_mean_only(xV, wtV)
+    xMean, xMass = weighted_mean(xV, wtV);
+    return xMean;
+end
+
+
+## ------------  DataFrames
+
+function get_var(dfRow :: DataFrameRow, vName)
+    getproperty(dfRow, var_symbol(vName));
+end
+# function get_var(dfRow :: DataFrameRow, vName)
+#     getproperty(dfRow, vName);
+# end
+function set_var!(dfRow :: DataFrameRow, vName, vValue)
+    setproperty!(dfRow, var_symbol(vName), vValue);
+end
+
+
 """
 Delete DataFrame rows where one variable is missing.
 Report fraction of total mass deleted.
@@ -35,6 +89,8 @@ function delete_missing_rows!(dfCps :: AbstractDataFrame, varNameIn;
     return nDrop
 end
 
+
+## -----------  Other
 
 """
 Drop an element by value from a Vector
@@ -88,14 +144,5 @@ end
 create_vector(T, n) = Vector{Union{T,Missing}}(missing, n);
 
 
-function get_var(dfRow :: DataFrameRow, vName)
-    getproperty(dfRow, var_symbol(vName));
-end
-# function get_var(dfRow :: DataFrameRow, vName)
-#     getproperty(dfRow, vName);
-# end
-function set_var!(dfRow :: DataFrameRow, vName, vValue)
-    setproperty!(dfRow, var_symbol(vName), vValue);
-end
 
 # -----------------
