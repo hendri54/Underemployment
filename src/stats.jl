@@ -4,9 +4,13 @@ Compute all stats.
 function run_stats(dfCps, ds; io = stdout)
     gradOccVar = GradOccs;
     show_stats_by_year(dfCps, ds; gradOccVar);
+    show_ue_by_requirements(dfCps, ds);
     show_stats_grouped(dfCps, Years, FracUnder, Gender, ds);
     show_frac_under_age_year(dfCps, ds; gradOccVar);
     show_grads_in_gradoccs(dfCps, ds; gradOccVar);
+    for v in (WeeksWorked, HoursPerWeek)
+        show_mean_grouped(dfCps, YearGroups, v, GradsGradOccs, ds);
+    end
     for genderLbl in fixed_codes(Gender)
         show_earnings_stats(dfCps, ds; gradOccVar, genderLbl);
     end
@@ -333,6 +337,9 @@ function show_stats_by_year(df, ds; gradOccVar = GradOccs)
 end
 
 
+"""
+Make a line graph (x,y) grouped by `colorVar`.
+"""
 function show_stats_grouped(dfCps, xVar, yVar, colorVar, ds;
         outDir = diagnostics_dir(ds))
     grpVars = [xVar, colorVar];
@@ -431,7 +438,7 @@ function show_frac_by_fracRequireBA(dfCps, ds;
 end
 
 """
-test this +++++
+Fraction in each group of occupations with different fractions requiring BA.
 """
 function frac_by_fracRequireBA(dfCps, ds; ubV = 0.25 : 0.25 : 1.0, yearVar = Years)
     BAgroupVar = "fracBAgroup";
@@ -444,6 +451,44 @@ function frac_by_fracRequireBA(dfCps, ds; ubV = 0.25 : 0.25 : 1.0, yearVar = Yea
     return dfOut
 end
 
+
+"""
+Plot grouped mean.
+
+test this +++++
+"""
+function show_mean_grouped(df, xVar, yVar, grpVar, ds; genderLbl = nothing)
+    df2 = subset_gender(df, genderLbl);
+    tgVar = yVar;
+    statsDf = mean_grouped(df2, yVar, [xVar, grpVar], ds; tgVar);
+
+    fig = line_graph_grouped(statsDf, xVar, yVar, grpVar;
+        yLabel = fig_label(yVar));
+    fPath = fig_path(base_name(yVar) * file_suffix(genderLbl), [xVar, grpVar], ds);
+    figsave(fPath, fig);
+end
+
+
+"""
+Grouped mean and mass.
+"""
+function mean_grouped(df, varName, grpVars, ds; 
+        wtVar = WeightVar, tgVar = Symbol(var_label(varName) * "Mean"),
+        tgMassVar = :mass)
+    varSym = var_symbol(varName);
+    gdf = groupby(df, var_labels(grpVars));
+
+    dfOut = combine(gdf,
+        [varSym, wtVar] => weighted_mean_tuple => AsTable);
+    rename!(dfOut, :xMean => var_symbol(tgVar), :xMass => tgMassVar);
+    # dfOut = @combine gdf begin
+    #     :tmpSum = sum($wtVar .* $varSym);
+    #     $tgMassVar = sum($wtVar);
+    # end
+    # dfOut[!, var_label(tgVar)] = dfOut.tmpSum ./ dfOut[!, tgMassVar];
+    # select!(dfOut, var_label(tgVar), tgMassVar, var_labels(grpVars)...);
+    return dfOut
+end
 
 
 
